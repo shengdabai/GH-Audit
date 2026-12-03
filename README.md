@@ -1,29 +1,32 @@
 # gh-audit
 
-GitHub repository security audit tool. Scans for secrets, PII, code vulnerabilities, dependency risks, IaC misconfigurations, and governance gaps.
+GitHub repository security audit tool. Reports potential secret exposure, personal information, code and dependency risks, infrastructure configuration issues, and governance gaps.
 
-## Install
+## Start from source
 
-```bash
-pipx install gh-audit
-# or
-pip install gh-audit
-```
+This CLI supports defensive reviews of repositories you own or are authorized to audit. Reports contain sensitive security metadata. Keep them private, and verify findings before treating them as confirmed issues.
 
-## Quick Start
+With Python 3.11–3.14, install from the repository checkout. These commands do not scan a repository or need a GitHub token. Dependency installation can contact the Python package index.
 
 ```bash
-export GITHUB_TOKEN=ghp_yourtoken
-
-# Scan a repo
-gh-audit scan owner/repo
-
-# Scan an org, output HTML + JSON
-gh-audit scan --org myorg --output terminal,json,html
-
-# Check tool availability
-gh-audit doctor
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+gh-audit --help
 ```
+
+For development, install `'.[dev]'` instead and run `python -m pytest -q`. The [tests](tests/) exercise fake repositories, fixtures and mocked service/tool responses. They do not prove live scanner coverage or the absence of vulnerabilities in another repository.
+
+## Which files to inspect
+
+- [CLI and entry point](gh_audit/cli.py), [package metadata](pyproject.toml)
+- [Scanner modules](gh_audit/scanners/) and [reporters](gh_audit/reporters/)
+- [Local baseline handling](gh_audit/scan_baseline.py) and [content IDs](gh_audit/sast_identity.py)
+- [Design notes](docs/superpowers/specs/2026-04-21-github-security-audit-design.md), [security contact](SECURITY.md), and [MIT license](LICENSE)
+
+## Before a repository review
+
+A real scan still needs GitHub access to discover and retrieve the repository even when the dependency lookup runs offline. Restrict access to the target you have permission to assess, supply credentials through your local environment, and do not paste literal tokens into command-line arguments, documentation, logs, or demo material. The configuration and report history are local state. Do not treat a tool availability check or a partial scan as a clean result.
 
 ## Detection Modules
 
@@ -115,10 +118,8 @@ brew install osv-scanner trivy   # SCA + IaC
 
 ```bash
 gh-audit scan owner/repo [--branch main] [--modules secrets,pii] [--output terminal,json,html] [--min-severity high] [--diff]
-gh-audit scan --org myorg
 gh-audit scan owner/repo --modules sca --sca-network offline
 gh-audit doctor
 gh-audit history owner/repo
 gh-audit suppress <content_fingerprint> --reason "false positive" --expires 30d
-gh-audit config set token ghp_xxx
 ```
