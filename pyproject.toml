@@ -12,7 +12,7 @@ dependencies = [
     "rich>=13.0",
     "PyGithub>=2.1",
     "gitpython>=3.1",
-    "presidio-analyzer>=2.2",
+    "presidio-analyzer>=2.2.366",
     "requests>=2.31",
 ]
 
